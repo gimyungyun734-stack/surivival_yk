@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>벽 짓고 살아남기</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="벽짓살">
+<meta name="theme-color" content="#07080d">
+<link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><link rel="manifest" href="app.webmanifest">
+<style id="gst">
+html,body{height:100%;margin:0;background:#07080d;color:#f2f2ee;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;-webkit-text-size-adjust:100%}
+#gate{position:fixed;inset:0;display:grid;place-content:center;gap:12px;padding:env(safe-area-inset-top) 20px env(safe-area-inset-bottom);text-align:center}
+#gate h1{margin:0 0 6px;font-size:30px;line-height:1.15;font-weight:900;color:#fcd312;text-shadow:0 2px 0 #000}
+#gate form{display:grid;gap:8px;width:min(280px,84vw)}
+#gate input{height:46px;box-sizing:border-box;width:100%;border:1px solid #6b6048;border-radius:0;background:#000;color:#fff;font:600 18px/1 ui-monospace,Menlo,monospace;text-align:center;letter-spacing:.06em;text-transform:uppercase;outline:0}
+#gate input:focus{border-color:#fcd312}
+#gate button{height:46px;border:1px solid #6b6048;border-radius:0;background:#23262e;color:#fcd312;font:700 16px/1 inherit;font-family:inherit}
+#gate button:active{filter:brightness(1.4)}#gate button:disabled{opacity:.5}
+#gate .ap{height:34px;border:0;background:none;color:#a9acb4;font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:3px}#gate ol{margin:0;padding:10px 14px 10px 32px;text-align:left;font-size:14px;line-height:1.6;background:#14161c;width:min(280px,84vw);box-sizing:border-box;word-break:keep-all}#gate ol b{color:#fcd312}#gate svg{width:18px;height:18px;vertical-align:-4px}
+#gate p{margin:0;min-height:20px;font-size:14px;line-height:1.45;color:#a9acb4;word-break:keep-all}#gate p.bad{color:#ff8a70}
+#gate .bar{width:220px;height:10px;margin:0 auto;border:1px solid #000;box-shadow:0 0 0 1px #6b6048;background:#0a0b0f}#gate .bar i{display:block;height:100%;width:0;background:linear-gradient(#ffe27a,#a8741c)}
+[hidden]{display:none!important}
+</style></head><body>
+<div id="gate"><h1>벽 짓고<br>살아남기</h1><form id="gf" hidden><input id="gc" aria-label="입장 코드" placeholder="입장 코드" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go"><button id="gb">입장</button><button type="button" class="ap" id="ga" hidden>홈 화면에 추가해서 앱처럼 쓰기</button></form><div id="gi" hidden></div><div class="bar" id="gp" hidden><i></i></div><p id="gm" role="status"></p></div>
+<script>
+(() => {
+const GATE = '541537053a', $ = i => document.getElementById(i), KK = 'fort-kek', enc = new TextEncoder(), dec = new TextDecoder(), S = crypto.subtle, b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), to64 = u => btoa(String.fromCharCode(...u));
+const ls = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} } };
+const say = (s, bad) => { $('gm').textContent = s; $('gm').className = bad ? 'bad' : ''; }, ask = (s, bad) => { $('gp').hidden = true; $('gf').hidden = false; $('gb').disabled = false; say(s || '', bad); };
+const info = async () => { const r = await fetch('v.json?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) throw new Error('v ' + r.status); return r.json(); };
+const open1 = async (key, buf) => new Uint8Array(await S.decrypt({ name: 'AES-GCM', iv: buf.subarray(0, 12) }, key, buf.subarray(12)));
+/* 앱처럼 쓰기: 기기를 알아보고 맞는 방법을 준다 */
+const UA = navigator.userAgent, IOS = /iPhone|iPad|iPod/.test(UA) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1, INAPP = /KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\//i.test(UA), SA = navigator.standalone || matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches; let pr = null;
+const SH = '<svg viewBox="0 0 24 24" fill="none" stroke="#5ab0ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M8 7l4-4 4 4M6 11H5v10h14V11h-1"/></svg>';
+const app = { get prompt() { return !!pr; }, can: () => !SA && (IOS || INAPP || !!pr), how: () => INAPP ? '<ol><li>지금은 다른 앱 안에서 열려 있어 설치할 수 없습니다</li><li>메뉴에서 <b>다른 브라우저로 열기</b>를 누르거나, 주소를 복사해 ' + (IOS ? 'Safari' : 'Chrome') + '에 붙여 넣으세요</li></ol>' : IOS ? `<ol><li>Safari의 <b>공유</b> ${SH} 단추를 누릅니다. 안 보이면 <b>···</b> 안에 있습니다</li><li><b>홈 화면에 추가</b>를 누릅니다</li><li>홈 화면의 <b>벽짓살</b>을 엽니다. 처음 한 번은 입장 코드를 다시 넣습니다</li></ol>` : '<ol><li><b>설치하기</b>를 누르면 앱 목록에 들어갑니다</li></ol>', install: async () => { if (!pr) return; const q = pr; pr = null; try { await q.prompt(); await q.userChoice; } catch {} app.sync(); }, sync: () => { if ($('ga')) $('ga').hidden = !app.can(); if (app.on) app.on(); } };
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); pr = e; app.sync(); }); addEventListener('appinstalled', () => { pr = null; app.sync(); });
+app.sync(); $('ga').onclick = () => { if (pr) return app.install(); const g = $('gi'); g.innerHTML = app.how(); g.hidden = !g.hidden; };
+let V = null;
+/* 코드 → 열쇠. 코드 자체는 저장하지 않고, 푼 열쇠만 이 기기에 둔다 */
+const derive = async code => new Uint8Array(await S.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: b64(V.salt), iterations: V.it }, await S.importKey('raw', enc.encode(code.toUpperCase().replace(/[^A-Z0-9]/g, '')), 'PBKDF2', false, ['deriveBits']), 256));
+const unwrap = async kek => { const k = await S.importKey('raw', kek, 'AES-GCM', false, ['decrypt']); for (const w of V.keys) try { return await open1(k, b64(w)); } catch {} return null; };
+async function enter(kek) {
+  const w = await unwrap(kek); if (!w) return false; ls.set(KK, to64(kek)); $('gf').hidden = $('gi').hidden = true; $('gp').hidden = false; say('불러오는 중');
+  const key = await S.importKey('raw', w.subarray(0, 32), 'AES-GCM', false, ['decrypt']), [who, lv] = dec.decode(w.subarray(32)).split('\n'), F = V.files; let box = null; try { box = await caches.open('fort'); } catch {}
+  if (box) box.keys().then(L => { const ok = new Set(Object.values(F)); for (const q of L) if (!ok.has(q.url.split('/').pop())) box.delete(q); }).catch(() => {}); // 옛 파일은 바로 지운다
+  const get = async f => { const u = 'p/' + F[f]; let r = box && await box.match(u).catch(() => null); if (!r) { for (let i = 0; ; i++) try { r = await fetch(u); if (!r.ok) throw new Error(f + ' ' + r.status); break; } catch (e) { if (i > 2) throw e; await new Promise(s => setTimeout(s, 500 * 2 ** i)); } if (box) box.put(u, r.clone()).catch(() => {}); } return open1(key, new Uint8Array(await r.arrayBuffer())); };
+  const real = window.fetch.bind(window), MT = { json: 'application/json', mp3: 'audio/mpeg' }; window.fetch = (u, o) => typeof u === 'string' && Object.prototype.hasOwnProperty.call(F, u) ? get(u).then(b => new Response(b, { headers: { 'Content-Type': MT[u.split('.').pop()] || 'text/plain' } })) : real(u, o);
+  const L = V.run; $('gp').firstChild.style.width = '30%'; const code = JSON.parse(dec.decode(await get('code.json'))), T = ['index.html', ...L].map(f => code[f]); $('gp').firstChild.style.width = '100%';
+  const D = new DOMParser().parseFromString(T[0], 'text/html'); const sec = new Uint8Array(await S.digest('SHA-256', new Uint8Array([...w.subarray(0, 32), ...enc.encode('|room')]))); window.FORT = { who, lv: +lv || 1, v: V.v, sec, app, check: async () => { try { return (await info()).v !== V.v; } catch { return false; } } };
+  $('gst').remove(); D.querySelectorAll('style').forEach(s => document.head.append(document.importNode(s, true))); D.querySelectorAll('script').forEach(s => s.remove()); document.body.className = D.body.className; document.body.replaceChildren(...[...D.body.childNodes].map(c => document.importNode(c, true)));
+  for (let i = 0; i < L.length; i++) { const s = document.createElement('script'); s.textContent = T[i + 1] + '\n//# sourceURL=' + L[i]; document.body.append(s); }
+  try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch {} return true;
+}
+$('gf').onsubmit = async e => { e.preventDefault(); const c = $('gc').value; if (c.replace(/[^A-Za-z0-9]/g, '').length < 8) return say('입장 코드를 끝까지 입력하세요', 1); $('gb').disabled = true; $('gc').blur(); say('확인 중'); try { V = await info(); if (!await enter(await derive(c))) ask('코드가 맞지 않습니다. 받은 코드를 다시 확인하세요', 1); } catch (x) { console.warn(x); ask('불러오지 못했습니다. 인터넷 연결을 확인하고 다시 누르세요', 1); } };
+(async () => {
+  if (!S) return say('이 주소는 https로 열어야 합니다', 1); try { V = await info(); } catch { return ask('인터넷에 연결되지 않았습니다', 1); }
+  if (V.gate !== GATE && !location.search.includes(V.gate)) return location.replace('./?g=' + V.gate + location.hash); // 문 자체가 바뀌면 새로 받는다
+  const k = ls.get(KK); if (!k) return ask(); try { if (await enter(b64(k))) return; ls.set(KK, null); ask('이 기기의 입장 코드가 끝났습니다. 새 코드를 받으세요', 1); } catch (x) { console.warn(x); $('gp').hidden = true; say('불러오지 못했습니다', 1); const b = document.createElement('button'); b.textContent = '다시 시도'; b.onclick = () => location.reload(); $('gate').append(b); }
+})();
+})();
+</script></body></html>
